@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BorrowBox — Track items you lend to or borrow from friends, classmates, and roommates." />
+  <title>BorrowBox — The Borrowed Items Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand" data-nav="dashboard">
+          <div class="brand-logo" aria-hidden="true">
+            <span data-icon="package-check"></span>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">BorrowBox</span>
+            <span class="brand-tag">Items Tracker</span>
+          </div>
+        </a>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close navigation menu">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-section-label">Menu</p>
+        <button class="nav-item active" type="button" data-nav="dashboard">
+          <span class="nav-icon" data-icon="layout-dashboard"></span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="items">
+          <span class="nav-icon" data-icon="layers"></span>
+          <span class="nav-label">All Items</span>
+          <span id="navBadgeAll" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="overdue">
+          <span class="nav-icon" data-icon="alert-circle"></span>
+          <span class="nav-label">Overdue</span>
+          <span id="navBadgeOverdue" class="nav-badge nav-badge-danger hidden">0</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="reminders">
+          <span class="nav-icon" data-icon="sparkles"></span>
+          <span class="nav-label">Smart Reminder</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="activity">
+          <span class="nav-icon" data-icon="history"></span>
+          <span class="nav-label">Activity Log</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-switch-card">
+          <div class="theme-switch-info">
+            <span class="theme-switch-icon" data-icon="moon"></span>
+            <span>Dark Mode</span>
+          </div>
+          <button id="sidebarThemeToggle" class="toggle-switch" type="button" role="switch" aria-checked="false" aria-label="Toggle dark mode">
+            <span class="toggle-thumb"></span>
+          </button>
+        </div>
+
+        <div class="profile-card">
+          <div class="profile-avatar" aria-hidden="true">AS</div>
+          <div class="profile-meta">
+            <div class="profile-name">Aarav Sharma</div>
+            <div class="profile-email">aarav@borrowbox.app</div>
+          </div>
+          <span class="profile-status" title="Local storage synced"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Sticky Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open navigation menu">
+            <span data-icon="menu"></span>
+          </button>
+          <div class="topbar-title-group">
+            <h1 id="pageTitle" class="page-title">Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Overview of your lent and borrowed items</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="global-search-wrap">
+            <span class="search-icon" data-icon="search"></span>
+            <input
+              id="globalSearchInput"
+              type="search"
+              class="global-search-input"
+              placeholder="Search items or people..."
+              aria-label="Search items or people"
+            />
+            <button id="clearGlobalSearchBtn" class="clear-search-btn hidden" type="button" aria-label="Clear search">
+              <span data-icon="x"></span>
+            </button>
+          </div>
+
+          <button id="headerThemeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+            <span id="headerThemeIcon" data-icon="moon"></span>
+          </button>
+
+          <button id="addItemTopBtn" class="btn btn-primary" type="button">
+            <span data-icon="plus"></span>
+            <span>Add Item</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content-area">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view active" aria-labelledby="pageTitle">
+          <!-- Welcome Banner -->
+          <div class="welcome-banner">
+            <div class="welcome-content">
+              <div class="welcome-eyebrow">
+                <span data-icon="calendar"></span>
+                <span id="todayDateLabel">Today</span>
+              </div>
+              <h2 class="welcome-heading">Welcome back, Aarav!</h2>
+              <p id="welcomeSummary" class="welcome-text">
+                Keep track of everything you lend and borrow without awkward reminders.
+              </p>
+            </div>
+            <div class="welcome-actions">
+              <button id="addItemHeroBtn" class="btn btn-white" type="button">
+                <span data-icon="plus"></span>
+                <span>Add New Item</span>
+              </button>
+              <button id="openReminderHeroBtn" class="btn btn-glass" type="button">
+                <span data-icon="sparkles"></span>
+                <span>Smart Reminder</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Stat Cards -->
+          <div class="stats-grid">
+            <button class="stat-card" type="button" data-stat-filter="lent">
+              <div class="stat-card-top">
+                <span class="stat-label">Total Items Lent</span>
+                <span class="stat-icon stat-icon-purple" data-icon="arrow-up-right"></span>
+              </div>
+              <div id="statTotalLent" class="stat-value">0</div>
+              <div id="statTotalLentSub" class="stat-sub">All items you lent out</div>
+            </button>
+
+            <button class="stat-card" type="button" data-stat-filter="borrowed">
+              <div class="stat-card-top">
+                <span class="stat-label">Currently Borrowed</span>
+                <span class="stat-icon stat-icon-blue" data-icon="repeat"></span>
+              </div>
+              <div id="statCurrentlyBorrowed" class="stat-value">0</div>
+              <div id="statCurrentlyBorrowedSub" class="stat-sub">Active unreturned items</div>
+            </button>
+
+            <button class="stat-card" type="button" data-stat-filter="returned">
+              <div class="stat-card-top">
+                <span class="stat-label">Returned Items</span>
+                <span class="stat-icon stat-icon-green" data-icon="check-circle-2"></span>
+              </div>
+              <div id="statReturned" class="stat-value">0</div>
+              <div id="statReturnedSub" class="stat-sub">Completed &amp; returned</div>
+            </button>
+
+            <button class="stat-card" type="button" data-stat-filter="overdue">
+              <div class="stat-card-top">
+                <span class="stat-label">Overdue Items</span>
+                <span class="stat-icon stat-icon-red" data-icon="clock"></span>
+              </div>
+              <div id="statOverdue" class="stat-value">0</div>
+              <div id="statOverdueSub" class="stat-sub">Past expected return date</div>
+            </button>
+          </div>
+
+          <!-- Dashboard Middle Grid: Return Soon + Recent Activity -->
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Needs Return Soon</h3>
+                  <p class="panel-subtitle">Overdue and upcoming due dates</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" type="button" data-nav="items">
+                  <span>View all</span>
+                  <span data-icon="arrow-right"></span>
+                </button>
+              </div>
+              <div id="dueSoonList" class="due-soon-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Recent Activity</h3>
+                  <p class="panel-subtitle">Latest lends, borrows, and returns</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" type="button" data-nav="activity">
+                  <span>Full log</span>
+                  <span data-icon="arrow-right"></span>
+                </button>
+              </div>
+              <div id="recentActivityList" class="activity-list"></div>
+            </article>
+          </div>
+
+          <!-- Dashboard Recent Items Preview -->
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Tracked Items</h3>
+                <p class="panel-subtitle">Quick access to manage your items directly from the dashboard</p>
+              </div>
+              <div class="panel-header-actions">
+                <button class="btn btn-secondary btn-sm" type="button" data-nav="items">
+                  <span data-icon="sliders-horizontal"></span>
+                  <span>Filter &amp; Sort All</span>
+                </button>
+              </div>
+            </div>
+            <div id="dashboardItemsGrid" class="items-grid"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 2: ALL ITEMS / OVERDUE -->
+        <section id="view-items" class="view" aria-labelledby="pageTitle">
+          <div class="panel filter-toolbar">
+            <div class="filter-pills" role="tablist" aria-label="Filter items by status or type">
+              <button class="filter-pill active" type="button" data-filter="all">All <span class="pill-count" data-count="all">0</span></button>
+              <button class="filter-pill" type="button" data-filter="lent">Lent <span class="pill-count" data-count="lent">0</span></button>
+              <button class="filter-pill" type="button" data-filter="borrowed">Borrowed <span class="pill-count" data-count="borrowed">0</span></button>
+              <button class="filter-pill" type="button" data-filter="returned">Returned <span class="pill-count" data-count="returned">0</span></button>
+              <button class="filter-pill" type="button" data-filter="overdue">Overdue <span class="pill-count" data-count="overdue">0</span></button>
+            </div>
+
+            <div class="toolbar-controls">
+              <div class="inline-search-wrap">
+                <span class="search-icon" data-icon="search"></span>
+                <input
+                  id="itemsSearchInput"
+                  type="search"
+                  class="input-control input-search"
+                  placeholder="Search item or person..."
+                  aria-label="Filter items by name or person"
+                />
+              </div>
+
+              <div class="select-wrap">
+                <label for="categoryFilterSelect" class="sr-only">Filter by category</label>
+                <select id="categoryFilterSelect" class="input-control select-control" aria-label="Filter by category">
+                  <option value="all">All Categories</option>
+                  <option value="Books">Books</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Money">Money</option>
+                  <option value="Accessories">Accessories</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="select-wrap">
+                <label for="sortSelect" class="sr-only">Sort items</label>
+                <select id="sortSelect" class="input-control select-control" aria-label="Sort items">
+                  <option value="newest">Sort: Newest First</option>
+                  <option value="oldest">Sort: Oldest First</option>
+                  <option value="return-date">Sort: Return Date</option>
+                </select>
+              </div>
+
+              <div class="view-mode-toggle" role="group" aria-label="Layout mode">
+                <button id="viewModeCardsBtn" class="view-mode-btn active" type="button" title="Card view" aria-label="Card view">
+                  <span data-icon="layout-grid"></span>
+                </button>
+                <button id="viewModeTableBtn" class="view-mode-btn" type="button" title="Table view" aria-label="Table view">
+                  <span data-icon="list"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="itemsResultsMeta" class="results-meta"></div>
+          <div id="itemsContainer"></div>
+        </section>
+
+        <!-- VIEW 3: SMART REMINDER -->
+        <section id="view-reminders" class="view" aria-labelledby="pageTitle">
+          <div class="reminder-studio">
+            <article class="panel reminder-picker-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Select an Item</h3>
+                  <p class="panel-subtitle">Choose who you want to send a reminder to</p>
+                </div>
+              </div>
+              <div id="reminderItemList" class="reminder-item-list"></div>
+            </article>
+
+            <article class="panel reminder-composer-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Smart Reminder Generator</h3>
+                  <p class="panel-subtitle">Auto-crafted message tailored to tone and due date</p>
+                </div>
+                <span class="smart-badge">
+                  <span data-icon="sparkles"></span>
+                  <span>Smart Tone</span>
+                </span>
+              </div>
+
+              <div id="reminderSelectedInfo" class="reminder-selected-card"></div>
+
+              <div class="tone-selector-section">
+                <span class="field-label">Reminder Tone</span>
+                <div class="tone-buttons" role="radiogroup" aria-label="Reminder tone">
+                  <button class="tone-btn active" type="button" data-tone="friendly">
+                    <span class="tone-emoji" aria-hidden="true">😊</span>
+                    <div>
+                      <div class="tone-title">Friendly</div>
+                      <div class="tone-desc">Warm &amp; casual</div>
+                    </div>
+                  </button>
+                  <button class="tone-btn" type="button" data-tone="polite">
+                    <span class="tone-emoji" aria-hidden="true">🙏</span>
+                    <div>
+                      <div class="tone-title">Polite</div>
+                      <div class="tone-desc">Courteous &amp; clear</div>
+                    </div>
+                  </button>
+                  <button class="tone-btn" type="button" data-tone="urgent">
+                    <span class="tone-emoji" aria-hidden="true">⏰</span>
+                    <div>
+                      <div class="tone-title">Urgent</div>
+                      <div class="tone-desc">Direct &amp; time-sensitive</div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div class="message-preview-box">
+                <div class="message-preview-header">
+                  <label for="reminderMessageTextarea" class="field-label">Generated Message</label>
+                  <button id="regenerateReminderBtn" class="btn btn-ghost btn-sm" type="button">
+                    <span data-icon="refresh-cw"></span>
+                    <span>Reset Text</span>
+                  </button>
+                </div>
+                <textarea
+                  id="reminderMessageTextarea"
+                  class="reminder-textarea"
+                  rows="5"
+                  placeholder="Select an item to generate a reminder message..."
+                ></textarea>
+              </div>
+
+              <div class="reminder-actions">
+                <button id="copyReminderBtn" class="btn btn-primary btn-lg" type="button">
+                  <span data-icon="copy"></span>
+                  <span id="copyReminderBtnText">Copy Message</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 4: ACTIVITY LOG -->
+        <section id="view-activity" class="view" aria-labelledby="pageTitle">
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Activity Timeline</h3>
+                <p class="panel-subtitle">Complete history of item tracking actions on this device</p>
+              </div>
+              <button id="clearActivityBtn" class="btn btn-ghost btn-sm" type="button">
+                <span data-icon="trash-2"></span>
+                <span>Clear Log</span>
+              </button>
+            </div>
+            <div id="fullActivityList" class="activity-list activity-list-full"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT ITEM MODAL -->
+  <div id="itemModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="itemModalTitle" class="modal-title">Add Tracked Item</h2>
+          <p class="modal-subtitle">Record an item you lent or borrowed to stay organized.</p>
+        </div>
+        <button id="closeItemModalBtn" class="icon-btn" type="button" aria-label="Close modal">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+
+      <form id="itemForm" class="modal-form" novalidate>
+        <input id="itemIdInput" type="hidden" />
+
+        <div class="form-group">
+          <span class="field-label">Transaction Type</span>
+          <div class="type-toggle-grid">
+            <label class="type-option">
+              <input type="radio" name="itemType" value="lent" checked />
+              <span class="type-option-card">
+                <span class="type-option-icon type-lent" data-icon="arrow-up-right"></span>
+                <span>
+                  <strong>I Lent It</strong>
+                  <small>Someone borrowed from me</small>
+                </span>
+              </span>
+            </label>
+            <label class="type-option">
+              <input type="radio" name="itemType" value="borrowed" />
+              <span class="type-option-card">
+                <span class="type-option-icon type-borrowed" data-icon="arrow-down-left"></span>
+                <span>
+                  <strong>I Borrowed It</strong>
+                  <small>I need to return it</small>
+                </span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="itemNameInput" class="field-label">Item Name <span class="required">*</span></label>
+            <input
+              id="itemNameInput"
+              type="text"
+              class="input-control"
+              placeholder="e.g., Java Programming Book"
+              required
+              maxlength="80"
+            />
+            <span id="itemNameError" class="field-error hidden">Please enter an item name.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="itemCategoryInput" class="field-label">Item Category <span class="required">*</span></label>
+            <select id="itemCategoryInput" class="input-control" required>
+              <option value="Books">Books</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Money">Money</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="personNameInput" class="field-label">Person's Name <span class="required">*</span></label>
+          <input
+            id="personNameInput"
+            type="text"
+            class="input-control"
+            placeholder="e.g., Suman, Maya, or Roommate Kabir"
+            required
+            maxlength="60"
+          />
+          <span id="personNameError" class="field-error hidden">Please enter the person's name.</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dateLentInput" class="field-label">Date Lent or Borrowed <span class="required">*</span></label>
+            <input id="dateLentInput" type="date" class="input-control" required />
+            <span id="dateLentError" class="field-error hidden">Please select a valid date.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="returnDateInput" class="field-label">Expected Return Date <span class="required">*</span></label>
+            <input id="returnDateInput" type="date" class="input-control" required />
+            <span id="returnDateError" class="field-error hidden">Please choose an expected return date.</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="itemNotesInput" class="field-label">Optional Notes</label>
+          <textarea
+            id="itemNotesInput"
+            class="input-control textarea-control"
+            rows="3"
+            placeholder="Condition, accessories included, where you met, etc."
+            maxlength="240"
+          ></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancelItemModalBtn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="submitItemBtn" class="btn btn-primary" type="submit">
+            <span data-icon="check"></span>
+            <span id="submitItemBtnText">Save Item</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  <div id="deleteModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="delete-modal-body">
+        <div class="delete-icon-circle" aria-hidden="true">
+          <span data-icon="trash-2"></span>
+        </div>
+        <h2 id="deleteModalTitle" class="modal-title">Delete Item?</h2>
+        <p id="deleteModalMessage" class="delete-modal-text">
+          Are you sure you want to remove this item? This action cannot be undone.
+        </p>
+      </div>
+      <div class="modal-footer modal-footer-center">
+        <button id="cancelDeleteBtn" class="btn btn-secondary" type="button">Keep Item</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger" type="button">
+          <span data-icon="trash-2"></span>
+          <span>Delete Item</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
